@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bike Shop - Bestellfenster Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #333;
+    }
+
+    /* Bike Grid */
+    .bike-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .bike-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .bike-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+
+    .bike-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      background: #e0e0e0;
+    }
+
+    .bike-brand {
+      font-size: 12px;
+      color: #0066cc;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .bike-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .bike-type {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .bike-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #00aa00;
+      margin-bottom: 15px;
+    }
+
+    .open-order-modal {
+      width: 100%;
+      padding: 12px 24px;
+      background: #ff6600;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .open-order-modal:hover {
+      background: #dd5500;
+      transform: scale(1.05);
+    }
+
+    /* Modal Overlay */
+    #order-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 20px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Modal Content */
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 40px;
+      max-width: 800px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Close Button */
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      font-size: 32px;
+      line-height: 40px;
+      text-align: center;
+      color: #999;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .close-modal:hover {
+      color: #333;
+    }
+
+    /* Bike Preview in Modal */
+    .bike-preview {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-bike-img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #e0e0e0;
+    }
+
+    .bike-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    #modal-bike-brand {
+      font-size: 12px;
+      color: #0066cc;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    #modal-bike-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    #modal-bike-type {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    #modal-bike-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #00aa00;
+    }
+
+    /* Form Styling */
+    .order-form h3 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #0066cc;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .checkbox-group label {
+      margin: 0;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px 40px;
+      background: #00aa00;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+      background: #008800;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 170, 0, 0.3);
+    }
+
+    .w-form-done {
+      display: none;
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+      padding: 20px;
+      border-radius: 6px;
+      margin-top: 20px;
+    }
+
+    .w-form-fail {
+      display: none;
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      padding: 20px;
+      border-radius: 6px;
+      margin-top: 20px;
+    }
+
+    .hidden-field {
+      display: none;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .bike-preview {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-content {
+        padding: 20px;
+      }
+
+      #modal-bike-name {
+        font-size: 22px;
+      }
+    }
+
+    /* Info Box */
+    .info-box {
+      background: #e8f4f8;
+      border-left: 4px solid #0066cc;
+      padding: 20px;
+      margin-bottom: 30px;
+      border-radius: 6px;
+    }
+
+    .info-box h3 {
+      margin-bottom: 10px;
+      color: #0066cc;
+    }
+
+    .info-box ul {
+      margin-left: 20px;
+    }
+
+    .info-box li {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚴 Bike Shop - Bestellfenster Demo</h1>
+
+    <div class="info-box">
+      <h3>ℹ️ Demo-Information</h3>
+      <ul>
+        <li>Klicke auf "Jetzt bestellen" bei einem Fahrrad</li>
+        <li>Das Modal öffnet sich mit den Fahrrad-Details</li>
+        <li>Fülle das Formular aus (Demo sendet keine echte E-Mail)</li>
+        <li>Modal schließen: × Button, ESC-Taste, oder außerhalb klicken</li>
+        <li>Öffne die Browser-Console (F12) für Debug-Informationen</li>
+      </ul>
+    </div>
+
+    <!-- Bike Grid -->
+    <div class="bike-grid">
+
+      <!-- Bike 1 -->
+      <div class="bike-card">
+        <div class="bike-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+        <div class="bike-brand">Kalkhoff</div>
+        <div class="bike-name">Endeavour 5.B Move</div>
+        <div class="bike-type">E-Bike, Citybike</div>
+        <div class="bike-price">€2.999</div>
+        <button class="open-order-modal"
+                data-bike-name="Endeavour 5.B Move"
+                data-bike-brand="Kalkhoff"
+                data-bike-type="E-Bike, Citybike"
+                data-bike-price="2999"
+                data-bike-image="">
+          Jetzt bestellen
+        </button>
+      </div>
+
+      <!-- Bike 2 -->
+      <div class="bike-card">
+        <div class="bike-image" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+        <div class="bike-brand">Focus</div>
+        <div class="bike-name">Jam 6.8 Nine</div>
+        <div class="bike-type">Mountainbike</div>
+        <div class="bike-price">€3.499</div>
+        <button class="open-order-modal"
+                data-bike-name="Jam 6.8 Nine"
+                data-bike-brand="Focus"
+                data-bike-type="Mountainbike"
+                data-bike-price="3499"
+                data-bike-image="">
+          Jetzt bestellen
+        </button>
+      </div>
+
+      <!-- Bike 3 -->
+      <div class="bike-card">
+        <div class="bike-image" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+        <div class="bike-brand">Focus</div>
+        <div class="bike-name">Jam² 6.8 Nine</div>
+        <div class="bike-type">E-Bike, Mountainbike</div>
+        <div class="bike-price">€5.299</div>
+        <button class="open-order-modal"
+                data-bike-name="Jam² 6.8 Nine"
+                data-bike-brand="Focus"
+                data-bike-type="E-Bike, Mountainbike"
+                data-bike-price="5299"
+                data-bike-image="">
+          Jetzt bestellen
+        </button>
+      </div>
+
+      <!-- Bike 4 -->
+      <div class="bike-card">
+        <div class="bike-image" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);"></div>
+        <div class="bike-brand">KTM</div>
+        <div class="bike-name">Macina City 5</div>
+        <div class="bike-type">E-Bike, Citybike</div>
+        <div class="bike-price">€2.799</div>
+        <button class="open-order-modal"
+                data-bike-name="Macina City 5"
+                data-bike-brand="KTM"
+                data-bike-type="E-Bike, Citybike"
+                data-bike-price="2799"
+                data-bike-image="">
+          Jetzt bestellen
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="order-modal">
+    <div class="modal-content">
+      <!-- Close Button -->
+      <button class="close-modal">×</button>
+
+      <!-- Bike Preview -->
+      <div class="bike-preview">
+        <img id="modal-bike-image" class="modal-bike-img" src="" alt="Fahrrad">
+
+        <div class="bike-info">
+          <div id="modal-bike-brand">MARKE</div>
+          <h2 id="modal-bike-name">Fahrradmodell</h2>
+          <div id="modal-bike-type">Typ</div>
+          <h3 id="modal-bike-price">€0</h3>
+        </div>
+      </div>
+
+      <!-- Order Form -->
+      <form id="order-form" class="order-form">
+        <h3>Bestellanfrage</h3>
+
+        <!-- Name & Email -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Vor- und Nachname *</label>
+            <input type="text" id="name" name="name" placeholder="Max Mustermann" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">E-Mail-Adresse *</label>
+            <input type="email" id="email" name="email" placeholder="max@example.com" required>
+          </div>
+        </div>
+
+        <!-- Phone & Quantity -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Telefonnummer *</label>
+            <input type="tel" id="phone" name="phone" placeholder="+49 123 456789" required>
+          </div>
+
+          <div class="form-group">
+            <label for="quantity">Stückzahl *</label>
+            <select id="quantity" name="quantity" required>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Location -->
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="location">PLZ / Stadt</label>
+            <input type="text" id="location" name="location" placeholder="12345 Berlin">
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="message">Anmerkungen (optional)</label>
+            <textarea id="message" name="message" placeholder="z.B. gewünschte Rahmengröße, Farbe, Liefertermin..."></textarea>
+          </div>
+        </div>
+
+        <!-- Privacy Checkbox -->
+        <div class="checkbox-group">
+          <input type="checkbox" id="privacy" name="privacy" required>
+          <label for="privacy">Ich akzeptiere die <a href="#" target="_blank">Datenschutzerklärung</a> *</label>
+        </div>
+
+        <!-- Hidden Fields -->
+        <input type="hidden" id="hidden-bike-model" name="bike_model" class="hidden-field">
+        <input type="hidden" id="hidden-bike-brand" name="bike_brand" class="hidden-field">
+        <input type="hidden" id="hidden-bike-price" name="bike_price" class="hidden-field">
+
+        <!-- Submit Button -->
+        <button type="submit" class="submit-btn">Bestellung absenden</button>
+
+        <!-- Success & Error Messages -->
+        <div class="w-form-done">
+          <strong>Vielen Dank!</strong><br>
+          Ihre Bestellung wurde erfolgreich übermittelt. Wir melden uns in Kürze bei Ihnen.
+        </div>
+
+        <div class="w-form-fail">
+          <strong>Fehler!</strong><br>
+          Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    /**
+     * ORDER MODAL SCRIPT
+     */
+    document.addEventListener('DOMContentLoaded', function () {
+      console.log('🛒 Order Modal geladen');
+
+      // ---------- ELEMENTE ----------
+      const modal = document.getElementById('order-modal');
+      const closeButtons = document.querySelectorAll('.close-modal');
+      const openButtons = document.querySelectorAll('.open-order-modal');
+
+      // Modal-Inhalte
+      const modalBikeName = document.getElementById('modal-bike-name');
+      const modalBikeBrand = document.getElementById('modal-bike-brand');
+      const modalBikeType = document.getElementById('modal-bike-type');
+      const modalBikePrice = document.getElementById('modal-bike-price');
+      const modalBikeImage = document.getElementById('modal-bike-image');
+
+      // Versteckte Formular-Felder
+      const hiddenBikeModel = document.getElementById('hidden-bike-model');
+      const hiddenBikeBrand = document.getElementById('hidden-bike-brand');
+      const hiddenBikePrice = document.getElementById('hidden-bike-price');
+
+      if (!modal) {
+        console.error('❌ Modal nicht gefunden');
+        return;
+      }
+
+      console.log(`✅ ${openButtons.length} Bestell-Buttons gefunden`);
+
+      // ---------- MODAL ÖFFNEN ----------
+      openButtons.forEach(button => {
+        button.addEventListener('click', function (e) {
+          e.preventDefault();
+
+          const bikeName = this.getAttribute('data-bike-name') || 'Unbekanntes Modell';
+          const bikeBrand = this.getAttribute('data-bike-brand') || '';
+          const bikeType = this.getAttribute('data-bike-type') || '';
+          const bikePrice = this.getAttribute('data-bike-price') || '';
+          const bikeImage = this.getAttribute('data-bike-image') || '';
+
+          console.log('🚴 Modal öffnen für:', bikeName);
+
+          // Modal-Inhalte füllen
+          if (modalBikeName) modalBikeName.textContent = bikeName;
+          if (modalBikeBrand) modalBikeBrand.textContent = bikeBrand;
+          if (modalBikeType) modalBikeType.textContent = bikeType;
+          if (modalBikePrice) {
+            modalBikePrice.textContent = bikePrice ? `€${Number(bikePrice).toLocaleString('de-DE')}` : 'Preis auf Anfrage';
+          }
+          if (modalBikeImage && bikeImage) {
+            modalBikeImage.src = bikeImage;
+            modalBikeImage.alt = bikeName;
+          }
+
+          // Versteckte Felder füllen
+          if (hiddenBikeModel) hiddenBikeModel.value = bikeName;
+          if (hiddenBikeBrand) hiddenBikeBrand.value = bikeBrand;
+          if (hiddenBikePrice) hiddenBikePrice.value = bikePrice;
+
+          // Modal anzeigen
+          modal.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      // ---------- MODAL SCHLIEßEN ----------
+      function closeModal() {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+        console.log('✅ Modal geschlossen');
+      }
+
+      closeButtons.forEach(button => {
+        button.addEventListener('click', closeModal);
+      });
+
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.style.display === 'flex') {
+          closeModal();
+        }
+      });
+
+      // ---------- FORMULAR ----------
+      const form = document.getElementById('order-form');
+      const successDiv = form.querySelector('.w-form-done');
+      const errorDiv = form.querySelector('.w-form-fail');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        console.log('📤 Formular abgesendet (Demo)');
+
+        // Demo: Success anzeigen
+        successDiv.style.display = 'block';
+
+        // Demo: Nach 2 Sekunden Modal schließen
+        setTimeout(() => {
+          closeModal();
+          successDiv.style.display = 'none';
+          form.reset();
+        }, 2000);
+
+        // Echte Formular-Daten loggen
+        const formData = new FormData(form);
+        console.log('📋 Formular-Daten:');
+        for (let [key, value] of formData.entries()) {
+          console.log(`  ${key}: ${value}`);
+        }
+      });
+
+      console.log('🎯 Order Modal initialisiert');
+    });
+  </script>
+</body>
+</html>
